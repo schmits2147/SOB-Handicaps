@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SOB Handicaps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#F5F6F1;
+  --surface:#FFFFFF;
+  --ink:#1B2620;
+  --muted:#5E6B63;
+  --line:#DCE0D6;
+  --pine:#1E3A2B;
+  --pine-ink:#F5F6F1;
+  --sand:#D8C79E;
+  --sand-soft:#F1EADA;
+  --flag:#B3261E;
+  --best:#1E3A2B;
+  --best-ink:#FFFFFF;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#121915; --surface:#1A231E; --ink:#E7EBE4; --muted:#9AA79F; --line:#2C3830;
+    --pine:#2F5A43; --pine-ink:#F0F3EE; --sand:#B9A77A; --sand-soft:#2A2A20;
+    --flag:#E2665C; --best:#C9B37E; --best-ink:#141A16;
+    --t-dente:#6FAE88; --t-kraft:#7FA6D6; --t-flores:#D98394; --t-fuentes:#D9AE55;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#121915; --surface:#1A231E; --ink:#E7EBE4; --muted:#9AA79F; --line:#2C3830;
+  --pine:#2F5A43; --pine-ink:#F0F3EE; --sand:#B9A77A; --sand-soft:#2A2A20;
+  --flag:#E2665C; --best:#C9B37E; --best-ink:#141A16;
+  --t-dente:#6FAE88; --t-kraft:#7FA6D6; --t-flores:#D98394; --t-fuentes:#D9AE55;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--pine)}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+header{background:var(--pine);color:var(--pine-ink);padding:20px 18px 0;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.title{font-family:'Libre Caslon Text',Georgia,serif;font-weight:700;font-size:26px;letter-spacing:-.01em;line-height:1.1}
+.title small{display:block;font-family:'IBM Plex Sans',sans-serif;font-weight:400;font-size:13px;opacity:.75;margin-top:4px;letter-spacing:0}
+.courses{display:flex;gap:4px;margin-top:16px}
+.course-btn{flex:1;background:transparent;border:0;border-bottom:3px solid transparent;color:var(--pine-ink);opacity:.65;padding:10px 4px 9px;cursor:pointer;font-family:'Libre Caslon Text',Georgia,serif;font-size:17px}
+.course-btn[aria-pressed="true"]{opacity:1;border-bottom-color:var(--sand)}
+.course-btn span{display:block;font-family:'IBM Plex Sans',sans-serif;font-size:11px;opacity:.8}
+
+nav.views{display:flex;gap:6px;padding:12px 16px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line)}
+.view-btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.view-btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+main{max-width:760px;margin:0 auto;padding:18px 16px 40px}
+h2{font-family:'Libre Caslon Text',Georgia,serif;font-size:21px;font-weight:700;margin-bottom:4px}
+.lede{color:var(--muted);font-size:14px;margin-bottom:16px;max-width:60ch}
+
+/* Leaderboard: manual scoreboard */
+.board{background:var(--surface);border:2px solid var(--ink);border-radius:4px;overflow:hidden}
+.board-row{display:grid;grid-template-columns:44px 1fr 58px 50px 58px;align-items:center;border-top:1px solid var(--line)}
+.board-row:first-child{border-top:0}
+.board-head{background:var(--ink);color:var(--bg);font-size:12px;font-weight:600}
+.board-head > div{padding:8px 6px;text-align:center}
+.board-head > div:nth-child(2){text-align:left}
+.pos{font-family:'Libre Caslon Text',Georgia,serif;font-size:20px;font-weight:700;text-align:center}
+.team-cell{padding:12px 6px;display:flex;align-items:center;gap:10px;min-width:0}
+.swatch{width:6px;align-self:stretch;border-radius:2px;flex-shrink:0}
+.team-name{font-weight:600;font-size:16px}
+.thru{font-size:12px;color:var(--muted)}
+.tile{margin:6px 4px;background:var(--sand-soft);border:1px solid var(--line);border-radius:3px;text-align:center;padding:7px 0;font-weight:600;font-size:16px}
+.tile.net{background:var(--pine);color:var(--pine-ink);border-color:var(--pine);font-family:'Libre Caslon Text',Georgia,serif;font-size:20px;font-weight:700}
+.tile.empty{color:var(--muted);font-weight:400}
+.board-note{font-size:13px;color:var(--muted);margin-top:10px}
+
+/* Totals across rounds */
+.totals{margin-top:26px}
+table{border-collapse:collapse;width:100%}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.tbl th,.tbl td{padding:9px 8px;text-align:center;border-bottom:1px solid var(--line);font-size:14px;white-space:nowrap}
+.tbl th{font-size:12px;color:var(--muted);font-weight:600;background:var(--bg)}
+.tbl td:first-child,.tbl th:first-child{text-align:left}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .strong{font-weight:700}
+
+/* Score entry */
+.team-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.team-pick button{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:9px 4px;font-weight:600;font-size:14px;cursor:pointer;border-top:4px solid var(--tc)}
+.team-pick button[aria-pressed="true"]{background:var(--tc);color:#fff;border-color:var(--tc)}
+:root[data-theme="dark"] .team-pick button[aria-pressed="true"]{color:#141A16}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .team-pick button[aria-pressed="true"]{color:#141A16}}
+
+.hole-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.hole-num{font-family:'Libre Caslon Text',Georgia,serif;font-size:30px;font-weight:700;line-height:1}
+.hole-num small{display:block;font-family:'IBM Plex Sans',sans-serif;font-size:12px;font-weight:500;color:var(--muted);margin-top:4px}
+.arrow{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:20px;cursor:pointer}
+.arrow:disabled{opacity:.35;cursor:default}
+.holes-strip{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-bottom:16px}
+.hs{border:1px solid var(--line);background:var(--surface);border-radius:4px;padding:5px 0;font-size:12px;font-weight:600;cursor:pointer;text-align:center}
+.hs.done{background:var(--sand-soft);border-color:var(--sand)}
+.hs[aria-current="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.players{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.prow{display:grid;grid-template-columns:1fr auto;align-items:center;padding:10px 12px;border-top:1px solid var(--line);gap:8px}
+.prow:first-child{border-top:0}
+.pname{font-weight:600}
+.pmeta{font-size:12px;color:var(--muted)}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:20px;cursor:pointer;line-height:1}
+.score{width:44px;height:44px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;border:2px solid var(--line);background:var(--bg)}
+.score.is-best{background:var(--best);color:var(--best-ink);border-color:var(--best)}
+.score.blank{color:var(--muted);font-weight:400}
+.hole-total{display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--sand-soft);border-top:1px solid var(--line);border-radius:0 0 8px 8px;font-weight:600}
+.hole-total strong{font-size:22px;font-family:'Libre Caslon Text',Georgia,serif}
+.hint{font-size:13px;color:var(--muted);margin-top:10px}
+.clear-btn{margin-top:12px;border:1px solid var(--line);background:transparent;border-radius:6px;padding:8px 12px;font-size:13px;cursor:pointer;color:var(--muted)}
+
+/* Scorecard grid */
+.card .tbl th,.card .tbl td{padding:7px 6px;font-size:13px;min-width:30px}
+.card td.b{background:var(--best);color:var(--best-ink);font-weight:700}
+.card tr.sum td{font-weight:700;background:var(--sand-soft)}
+.card td.out{border-left:2px solid var(--line)}
+.card-team{margin-bottom:22px}
+.card-team h3{font-size:16px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.card-team h3 i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.card-foot{font-size:13px;color:var(--muted);margin-top:6px}
+
+/* Handicaps */
+.hcp-team{margin-bottom:22px}
+.hcp-team h3{font-size:16px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.hcp-team h3 i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.tbl tr.allow td{background:var(--pine);color:var(--pine-ink);font-weight:700}
+.rules{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--sand);border-radius:6px;padding:14px 16px;margin-bottom:20px;font-size:14px}
+.rules p+p{margin-top:6px}
+.sync{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;font-weight:600;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:999px}
+.sync i{width:8px;height:8px;border-radius:50%;background:#C9B37E}
+.sync.live i{background:#5BD08A}
+.sync.error i{background:#FF7A6E}
+.skin-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.skin-sum div{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px;text-align:center}
+.skin-sum b{display:block;font-family:'Libre Caslon Text',Georgia,serif;font-size:22px}
+.skin-sum span{font-size:12px;color:var(--muted)}
+.skins{background:var(--surface);border:1px solid var(--line);border-radius:8px;margin-bottom:22px}
+.skin-row{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line)}
+.skin-row:first-child{border-top:0}
+.skin-hole{font-family:'Libre Caslon Text',Georgia,serif;font-size:20px;font-weight:700;line-height:1}
+.skin-hole small{display:block;font-family:'IBM Plex Sans',sans-serif;font-size:11px;font-weight:500;color:var(--muted);margin-top:3px}
+.skin-who{font-weight:600}
+.skin-detail{font-size:12px;color:var(--muted)}
+.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.tag.won{background:var(--pine);color:var(--pine-ink)}
+.tag.dead{background:var(--sand-soft);color:var(--muted);border:1px solid var(--line)}
+.tag.live{border:1px dashed var(--muted);color:var(--muted)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--flag);margin-left:3px;vertical-align:middle}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion: no-preference){.score{transition:background .15s,color .15s}}
+
+.tee{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;line-height:1.5;vertical-align:1px}
+.tee-blue{background:linear-gradient(135deg,#2980b9,#1a5276);color:#fff}
+.tee-white{background:linear-gradient(135deg,#ecf0f1,#bdc3c7);color:#1B2620}
+.tee-green{background:#D5F5E3;color:#1E8449;border:.5px solid #A9DFBF}
+.tee-gold{background:#FEF3C7;color:#92400E;border:.5px solid #FCD34D}
+.tee-silver{background:linear-gradient(135deg,#E5E7EB,#9CA3AF);color:#1F2937}
+.tee-purple{background:#EDE4F7;color:#6B3FA0;border:.5px solid #C9B3E6}
+.tee-red{background:#FDE2E1;color:#B3261E;border:.5px solid #F4B4B0}
+.hc-lo{color:#27ae60;font-weight:700}.hc-mid{color:#e67e22;font-weight:700}.hc-hi{color:#e74c3c;font-weight:700}
+.board-row{grid-template-columns:44px 1fr 54px 46px 58px}
+.group-pick{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:14px}
+.group-pick button{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:10px 8px;text-align:left;cursor:pointer;font-weight:600;font-size:14px}
+.group-pick button[aria-pressed="true"]{background:var(--pine);color:var(--pine-ink);border-color:var(--pine)}
+.go-btn{width:100%;border:0;background:var(--ink);color:var(--bg);border-radius:6px;padding:12px;font-weight:600;font-size:15px;cursor:pointer}
+.go-btn:disabled{opacity:.4;cursor:default}
+.group-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font-size:13px;color:var(--muted)}
+.link-btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
+.pts{font-size:12px;color:var(--muted);text-align:center;min-width:44px}
+.pts b{display:block;font-size:15px;color:var(--ink)}
+.card td sup{font-size:9px;color:var(--flag);margin-left:1px}
+.card td.b sup{color:inherit}
+.sc{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;box-sizing:border-box;line-height:1}
+.sc.birdie,.sc.eagle{border:1.5px solid currentColor;border-radius:50%}
+.sc.bogey,.sc.dbl{border:1.5px solid currentColor;border-radius:1px}
+.sc.eagle,.sc.dbl{outline:1.5px solid currentColor;outline-offset:1.5px}
+.card td .sc{margin:3px 1px}
+.score .sc{width:32px;height:32px}
+.score .sc.eagle,.score .sc.dbl{width:28px;height:28px;outline-offset:2px}
+.pname-btn{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.pname-btn::after{content:" \25BE";font-size:11px;color:var(--muted)}
+.pname-btn[aria-expanded="true"]::after{content:" \25B4"}
+.mini{grid-column:1/-1;padding:4px 6px 12px}
+.mini table{border-collapse:collapse;width:100%;font-size:12px;text-align:center}
+.mini th{font-weight:500;color:var(--muted);padding:2px 0}
+.mini td{padding:1px 0}
+.mini td.b{background:var(--sand-soft)}
+.mini .lbl{text-align:left;color:var(--muted);font-weight:500;padding-right:4px;width:34px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin:-4px 0 12px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend .sc{width:18px;height:18px;font-size:10px;color:var(--ink);font-style:normal}
+
+.tee-black{background:#1B2620;color:#fff;border:.5px solid #555}
+.setup-card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:16px}
+.setup-card h3{margin:0 0 10px;font-size:15px}
+.srow{display:grid;grid-template-columns:1fr 84px 58px 34px;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.srow:first-of-type{border-top:0}
+.setup-card input,.setup-card select{font:inherit;font-size:15px;padding:8px;border:1px solid var(--line);border-radius:5px;background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box;min-width:0}
+.icon-btn{border:1px solid var(--line);background:var(--bg);border-radius:5px;height:38px;cursor:pointer;color:var(--flag);font-size:16px}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sbtn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+.sbtn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sbtn.danger{color:var(--flag)}
+.smsg{font-size:13px;color:var(--muted);margin-top:8px}
+.smsg.ok{color:#1E8449}.smsg.bad{color:var(--flag)}
+.pin-box{display:flex;gap:8px;max-width:300px}
+
+/* Handicap page */
+.board-row.idx-row{grid-template-columns:40px 1fr 70px 62px}
+.chg{text-align:center;font-weight:600;font-size:14px;color:var(--muted)}
+.chg.down{color:#1E8449}.chg.up{color:var(--flag)}
+.plain{font-weight:600;font-size:16px}
+.ch-tbl td.mine{background:var(--pine);color:var(--pine-ink);font-weight:700}
+.ch-tbl tr.sub th{font-weight:400;font-size:11px;padding-top:0}
+.rd-tbl small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.rd-tbl tr.b td{background:var(--sand-soft);font-weight:600}
+.rd-tbl tr.old td{opacity:.5}
+.rd-tbl td.crs{white-space:normal;min-width:84px;text-align:left;font-size:12px;line-height:1.3}
+.rd-tbl th,.rd-tbl td,.ch-tbl th,.ch-tbl td{padding:8px 5px}
+.rd-tbl td:first-child{font-size:12px}
+.ch-tbl tr.sub th{font-size:10px}
+.rd-tbl .icon-btn{height:30px;width:30px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.two label{font-size:13px;color:var(--muted)}
+.muted{color:var(--muted);font-size:12px}
+.st-row{grid-template-columns:1fr 84px 44px}
+.setup-card > select{margin-bottom:2px}
+</style>
+</head>
+<body>
+<header>
+  <div class="title">SOB Handicaps<small id="subtitle">SOB index from weekly rounds, USGA method</small></div>
+  <div id="sync" class="sync" role="status"><i></i><span>Connecting…</span></div>
+  <div style="height:14px"></div>
+</header>
+<nav class="views" role="group" aria-label="View">
+  <button class="view-btn" data-v="index" aria-pressed="true">Index</button>
+  <button class="view-btn" data-v="course" aria-pressed="false">Course HDCPs</button>
+  <button class="view-btn" data-v="rounds" aria-pressed="false">Rounds</button>
+  <button class="view-btn" data-v="setup" aria-pressed="false">Setup</button>
+</nav>
+<main>
+  <section id="v-index"></section>
+  <section id="v-course" hidden></section>
+  <section id="v-rounds" hidden></section>
+  <section id="v-setup" hidden></section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// ===== PASTE YOUR TWO SUPABASE VALUES HERE (same ones as the scoring page) =====
+const SUPABASE_URL = "https://skqixupmbhqoxruhimwx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_fvbUP_gX-XEWG7cFi8WwPg_mKKF_AK4";
+// ===== PIN for Setup (same as the scoring page) =====
+const ADMIN_PIN = "3258";
+
+const ROSTER = "event_players", SETTINGS = "event_settings", SOB_HCP = "sob_hcp", SOB_ROUNDS = "sob_rounds";
+const EVENT = "sob";
+
+const COURSES = {"braelinn":{"name":"Braelinn","par":[5,4,4,3,4,3,5,4,4,5,3,4,4,3,4,4,5,4],"si":[1,5,9,17,15,11,13,3,7,6,14,16,4,10,18,12,8,2],"tees":{"Black":{"cr":71.8,"sl":134,"y":[554,420,358,182,351,188,517,415,394,512,174,380,406,184,317,369,544,420]},"Blue":{"cr":70.3,"sl":130,"y":[533,403,343,169,335,176,493,385,378,488,159,351,390,161,302,354,528,404]},"White":{"cr":68.8,"sl":127,"y":[507,387,328,144,319,160,483,359,362,478,144,320,374,152,287,339,512,388]},"Green":{"cr":65.0,"sl":119,"y":[458,282,286,120,272,137,433,279,318,446,128,275,318,130,240,297,439,335]},"Gold":{"cr":62.3,"sl":113,"y":[383,270,277,115,225,132,375,271,262,384,124,263,312,125,229,237,430,299]}}},"whiteoak_old":{"name":"White Oak Old","par":[4,5,3,4,5,4,4,3,4,4,5,3,4,5,3,4,4,4],"si":[5,11,13,1,15,17,7,9,3,6,2,14,8,18,10,12,16,4],"tees":{"Gold":{"cr":72.7,"sl":134,"y":[405,552,203,391,497,348,397,211,414,null,null,null,null,null,null,null,null,null]},"Blue":{"cr":70.8,"sl":130,"y":[387,537,177,366,485,319,372,181,391,378,511,160,393,492,152,364,318,373]},"White":{"cr":69.5,"sl":126,"y":[370,520,152,342,470,314,363,174,384,349,498,139,375,455,145,348,294,352]},"Silver":{"cr":66.9,"sl":119,"y":[351,470,126,342,393,314,299,148,320,308,420,139,316,441,124,287,294,323]},"Purple":{"cr":65.4,"sl":117,"y":[351,470,126,242,393,223,299,148,320,308,420,110,316,441,124,287,256,323]},"Green":{"cr":61.7,"sl":109,"y":[274,377,126,152,336,223,219,117,210,249,360,110,216,387,95,287,191,230]}}},"whiteoak_sem":{"name":"White Oak Seminole","par":[4,3,5,4,4,5,4,3,4,5,4,4,3,4,3,4,5,4],"si":[7,17,15,13,5,9,1,11,3,12,14,4,8,18,16,6,10,2],"tees":{"Gold":{"cr":71.6,"sl":133,"y":[398,169,481,369,390,523,390,196,401,523,338,331,179,333,169,380,553,416]},"Blue":{"cr":69.8,"sl":129,"y":[370,150,453,326,363,491,361,172,389,510,330,321,171,313,149,368,525,405]},"White":{"cr":68.7,"sl":123,"y":[351,141,418,314,349,466,336,162,377,500,312,311,148,307,143,356,493,393]},"Silver":{"cr":66.2,"sl":117,"y":[301,117,418,314,314,466,309,142,317,439,312,224,148,307,143,291,463,306]},"Purple":{"cr":64.1,"sl":112,"y":[301,117,351,226,314,394,309,142,317,439,258,224,101,245,127,291,463,306]},"Green":{"cr":61.7,"sl":104,"y":[301,117,325,226,255,394,273,80,247,376,217,149,101,240,90,222,347,272]}}},"canongate_lee":{"name":"Canongate Lee","par":[5,4,4,3,4,4,5,3,4,4,5,4,4,3,4,5,3,4],"si":[7,3,15,13,9,11,5,17,1,14,4,18,12,16,2,6,10,8],"tees":{"Gold":{"cr":71.8,"sl":132,"y":[541,431,370,178,364,341,497,164,433,389,508,311,385,176,402,550,200,406]},"Blue":{"cr":70.1,"sl":129,"y":[513,378,361,163,335,328,478,154,416,382,499,293,361,152,383,520,184,385]},"White":{"cr":67.8,"sl":122,"y":[430,363,331,148,310,311,463,144,399,361,477,270,314,144,373,500,168,363]},"Green":{"cr":65.1,"sl":113,"y":[386,314,319,133,304,303,376,134,338,318,402,265,303,136,322,421,131,324]}}},"canongate_roq":{"name":"Canongate Roquemore","par":[4,4,5,3,4,4,5,3,4,5,4,4,4,3,4,5,3,4],"si":[5,11,3,17,9,15,1,13,7,6,10,14,8,18,2,4,12,16],"tees":{"Gold":{"cr":71.6,"sl":131,"y":[411,325,564,144,362,368,517,159,401,532,376,379,350,157,422,519,233,322]},"Blue":{"cr":70.3,"sl":129,"y":[394,312,554,133,346,347,508,138,374,517,361,363,350,138,400,508,216,310]},"White":{"cr":69.0,"sl":125,"y":[376,293,524,113,330,330,499,129,349,501,347,347,350,120,380,497,198,298]},"Green":{"cr":66.3,"sl":119,"y":[321,275,448,111,324,286,449,117,289,440,325,334,326,110,345,434,155,291]}}},"whitewater":{"name":"Whitewater Creek","par":[4,4,3,5,4,5,3,4,4,4,3,5,4,3,5,3,4,5],"si":[1,5,11,7,17,13,9,15,3,4,16,2,6,18,8,14,12,10],"tees":{"Black":{"cr":73.7,"sl":144,"y":[449,400,202,538,343,534,195,381,415,418,158,479,407,174,516,166,381,515]},"Blue":{"cr":71.7,"sl":137,"y":[415,380,172,512,315,512,176,353,387,399,135,456,376,170,485,161,365,481]},"White":{"cr":69.7,"sl":130,"y":[388,362,161,476,294,495,166,309,365,364,117,438,358,140,440,128,325,448]},"Green":{"cr":67.6,"sl":122,"y":[365,310,123,426,270,464,145,297,344,314,106,406,340,105,363,112,280,439]},"Gold":{"cr":64.9,"sl":119,"y":[347,300,87,417,221,429,111,266,325,304,84,351,306,83,332,102,253,382]},"Red":{"cr":61.1,"sl":112,"y":[255,257,87,335,221,379,111,266,255,250,84,290,280,83,282,102,253,307]}}}};
+const NINES = {"homestead":{"name":"Homestead","par":[5,4,4,4,3,4,4,5,3],"rank":[4,8,1,5,7,6,2,3,9],"tees":{"Gold":{"cr":36.2,"sl":130,"y":[505,334,422,398,195,380,432,512,174]},"Blue":{"cr":35.7,"sl":128,"y":[492,324,404,381,174,367,415,499,156]},"White":{"cr":34.4,"sl":122,"y":[478,314,352,342,156,354,353,488,128]},"Green":{"cr":32.5,"sl":116,"y":[443,261,337,294,130,284,349,402,105]},"Silver":{"cr":31.4,"sl":110,"y":[373,255,301,268,96,259,284,368,99]}}},"oldmill":{"name":"Old Mill","par":[4,4,3,5,3,5,4,4,4],"rank":[8,6,9,2,5,3,7,4,1],"tees":{"Gold":{"cr":36.0,"sl":130,"y":[310,388,163,545,180,519,402,391,423]},"Blue":{"cr":35.2,"sl":128,"y":[283,367,155,533,167,500,373,381,400]},"White":{"cr":34.3,"sl":124,"y":[263,347,147,512,154,449,355,370,352]},"Green":{"cr":32.4,"sl":114,"y":[254,274,140,428,127,400,274,320,316]},"Silver":{"cr":31.3,"sl":108,"y":[172,266,133,394,118,368,249,287,286]}}},"graveyard":{"name":"Graveyard","par":[5,4,4,4,3,4,4,5,3],"rank":[2,1,8,5,9,6,4,3,7],"tees":{"Gold":{"cr":36.4,"sl":134,"y":[539,422,359,377,139,389,376,503,184]},"Blue":{"cr":35.1,"sl":130,"y":[518,377,334,364,131,376,357,466,174]},"White":{"cr":34.8,"sl":128,"y":[479,369,325,351,122,364,347,456,165]},"Green":{"cr":33.4,"sl":122,"y":[445,306,298,324,114,320,292,410,156]},"Silver":{"cr":31.9,"sl":114,"y":[356,289,271,304,107,296,219,360,122]}}}};
+const COURSE_ORDER = ["braelinn","whitewater","flatcreek","canongate_lee","canongate_roq","whiteoak_old","whiteoak_sem"];
+
+// ===== SOB handicap engine (identical in the scoring page and the handicap page) =====
+// USGA: best k of the last 20 differentials, with the new-golfer adjustment under 20.
+const sobRule = n => n >= 20 ? [8, 0] : ({3:[1,-2],4:[1,-1],5:[1,0],6:[2,-1],7:[2,0],8:[2,0],9:[3,0],10:[3,0],11:[3,0],12:[4,0],13:[4,0],14:[4,0],15:[5,0],16:[5,0],17:[6,0],18:[6,0],19:[7,0]})[n];
+const sobR1 = x => Math.round(x * 10 + 1e-9) / 10;
+const sobDays = (a, b) => (Date.parse(b) - Date.parse(a)) / 864e5;
+// start: admin starting index (null if none). list: [{id, played:"YYYY-MM-DD", diff}]
+// The starting index stays in use until 3 SOB rounds; then it blends with the USGA SOB calculation,
+// shifting 1/20 per round toward SOB until 20 rounds, when only SOB rounds count.
+function sobCalc(start, list){
+  const rs = list.map(r => ({...r, diff:+r.diff, adj:0, esr:0}))
+    .sort((a, b) => a.played.localeCompare(b.played) || (a.id || 0) - (b.id || 0));
+  const hist = [];
+  let idx = start ?? null;
+  rs.forEach((r, i) => {
+    r.before = idx;
+    // Exceptional score: 7.0+ below the index at the time cuts the last 20 differentials
+    if(idx !== null){
+      const gap = idx - r.diff, cut = gap >= 10 ? 2 : gap >= 7 ? 1 : 0;
+      if(cut){ r.esr = cut; for(let j = Math.max(0, i - 19); j <= i; j++) rs[j].adj -= cut; }
+    }
+    const n = i + 1;
+    if(n >= 3){
+      const [k, a] = sobRule(n);
+      const best = rs.slice(Math.max(0, n - 20), n).map(x => sobR1(x.diff + x.adj)).sort((p, q) => p - q).slice(0, k);
+      let v = sobR1(best.reduce((s, x) => s + x, 0) / k + a);
+      // Soft and hard caps against the low index of the past 365 days (once 20 rounds exist)
+      const low = hist.filter(h => h.n >= 20 && sobDays(h.played, r.played) <= 365).reduce((m, h) => Math.min(m, h.idx), Infinity);
+      r.cap = "";
+      if(n >= 20 && low !== Infinity){
+        if(v - low > 3){ v = sobR1(low + 3 + (v - low - 3) / 2); r.cap = "soft"; }
+        if(v > low + 5){ v = sobR1(low + 5); r.cap = "hard"; }
+      }
+      v = Math.min(54, v);
+      r.sob = v;
+      // Blend: the starting index fades out by 1/20 a round until 20 SOB rounds
+      idx = start !== null && start !== undefined && n < 20 ? sobR1(start * (20 - n) / 20 + v * n / 20) : v;
+    } else idx = start ?? null;
+    r.after = idx;
+    hist.push({played: r.played, idx, n});
+  });
+  const n = rs.length;
+  if(n >= 3){
+    const [k] = sobRule(n);
+    rs.slice(Math.max(0, n - 20)).map(x => ({x, d: sobR1(x.diff + x.adj)})).sort((p, q) => p.d - q.d).slice(0, k).forEach(o => o.x.counted = true);
+  }
+  rs.forEach((r, i) => r.inWindow = i >= n - 20);
+  const blend = n >= 3 && n < 20 && start !== null && start !== undefined ? n / 20 : n >= 3 ? 1 : 0;
+  return {index: idx, start: start ?? null, n, rounds: rs, k: n >= 3 ? sobRule(n)[0] : 0, sob: n >= 3 ? rs[n - 1].sob : null, blend};
+}
+// Course handicap = Index x Slope / 113 + (Rating - Par), rounded
+const sobCourseHcpFor = (index, tee, par) => Math.round(index * tee.sl / 113 + (tee.cr - par));
+const sobFmt = i => i === null || i === undefined ? "–" : i < 0 ? "+" + Math.abs(i).toFixed(1) : i.toFixed(1);
+// ===== end engine =====
+
+// ---- course helpers ----
+function courseData(c){
+  if(c.course === "flatcreek"){
+    const F = NINES[c.front], B = NINES[c.back], tees = {};
+    Object.keys(F.tees).filter(t => B.tees[t]).forEach(t => {
+      tees[t] = {cr: Math.round((F.tees[t].cr + B.tees[t].cr) * 10) / 10, sl: Math.round((F.tees[t].sl + B.tees[t].sl) / 2)};
+    });
+    return {label: `Flatcreek: ${F.name} / ${B.name}`, par: [...F.par, ...B.par].reduce((s, x) => s + x, 0), tees};
+  }
+  const k = COURSES[c.course];
+  return {label: k.name, par: k.par.reduce((s, x) => s + x, 0), tees: k.tees};
+}
+function validCourse(c){
+  const ok = c && (COURSES[c.course] || c.course === "flatcreek");
+  const n = Object.keys(NINES);
+  const front = ok && NINES[c.front] ? c.front : "homestead";
+  let back = ok && NINES[c.back] ? c.back : "oldmill";
+  if(back === front) back = n.find(x => x !== front);
+  return {course: ok ? c.course : "braelinn", front, back};
+}
+const courseName = k => k === "flatcreek" ? "Flatcreek" : COURSES[k].name;
+
+// ---- helpers ----
+const el = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const teeBadge = t => t ? `<span class="tee tee-${String(t).toLowerCase()}">${esc(t)}</span>` : "";
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch(e){ return d; } };
+const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+const fmtDate = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"}); };
+const shortDate = s => { const [y, m, d] = s.split("-").map(Number); return `${m}/${d}/${String(y).slice(2)}`; };
+const today = () => new Date().toLocaleDateString("en-CA");
+// "+1.5" is a plus handicap (stored as -1.5)
+function parseIndex(s){
+  s = String(s).trim(); if(s === "") return null;
+  const plus = s.startsWith("+"), v = parseFloat(s.replace("+", ""));
+  if(!Number.isFinite(v)) return NaN;
+  const r = sobR1(plus ? -v : v);
+  return r < -10 || r > 54 ? NaN : r;
+}
+const signed = d => d === 0 ? "0.0" : (d > 0 ? "+" : "−") + Math.abs(d).toFixed(1);
+
+// ---- state ----
+const LIVE = SUPABASE_URL.startsWith("https://") && !SUPABASE_KEY.startsWith("PASTE") && !!window.supabase;
+let db = null;
+let players = load("sobh-players", []);     // [{pid, n, tee, active}]
+let starts = load("sobh-starts", {});       // pid -> start index
+let rounds = load("sobh-rounds", []);       // [{id, pid, played, course, tee, cr, slope, par, course_hcp, gross, adj_gross, diff}]
+let crs = validCourse(load("sobh-course", null));
+let setCourse = null;                       // this week's course from the scoring page
+let state = LIVE ? "loading" : "local";     // loading | ok | missing | local
+let admin = load("sobh-admin", false);
+let view = "index", pick = load("sobh-pick", null), msg = {start:"", add:"", round:""};
+let calc = {};
+
+function recalc(){
+  calc = {};
+  const pids = new Set([...Object.keys(starts).map(Number), ...rounds.map(r => r.pid)]);
+  pids.forEach(pid => calc[pid] = sobCalc(starts[pid] ?? null, rounds.filter(r => r.pid === pid)));
+}
+const nameOf = pid => players.find(p => p.pid === pid)?.n ?? `Player ${pid}`;
+const teeOf = pid => players.find(p => p.pid === pid)?.tee;
+const tracked = () => Object.keys(calc).map(Number).filter(pid => calc[pid].index !== null || calc[pid].n)
+  .sort((a, b) => (calc[a].index ?? 99) - (calc[b].index ?? 99) || nameOf(a).localeCompare(nameOf(b)));
+
+// ---- sync ----
+function setStatus(s){
+  const box = el("sync");
+  box.className = "sync " + s;
+  box.querySelector("span").textContent = {live:"Live — synced with the scoring page", connecting:"Connecting…", error:"Offline — retrying", local:"Device only — keys not added"}[s];
+}
+async function loadAll(){
+  const [ro, hc, rd, st] = await Promise.all([
+    db.from(ROSTER).select("pid,name,tee,active").eq("event", EVENT),
+    db.from(SOB_HCP).select("pid,start_index"),
+    db.from(SOB_ROUNDS).select("id,pid,played,course,tee,cr,slope,par,course_hcp,gross,adj_gross,diff").order("played"),
+    db.from(SETTINGS).select("course,front,back").eq("event", EVENT),
+  ]);
+  if(ro.error){ setStatus("error"); return; }
+  players = ro.data.map(r => ({pid:r.pid, n:r.name, tee:r.tee, active:r.active}));
+  if(!st.error && st.data.length){ setCourse = validCourse(st.data[0]); if(!load("sobh-course", null)) crs = setCourse; }
+  if(hc.error || rd.error){ state = "missing"; setStatus("error"); render(); return; }
+  starts = {}; hc.data.forEach(r => { if(r.start_index !== null) starts[r.pid] = +r.start_index; });
+  rounds = rd.data.map(r => ({...r, diff:+r.diff, cr:+r.cr}));
+  store("sobh-players", players); store("sobh-starts", starts); store("sobh-rounds", rounds);
+  state = "ok"; setStatus("live"); render();
+}
+let reloadT = null;
+const reload = () => { clearTimeout(reloadT); reloadT = setTimeout(loadAll, 300); };
+function startSync(){
+  if(!LIVE){ setStatus("local"); return; }
+  setStatus("connecting");
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  db.channel("sob-handicaps-live")
+    .on("postgres_changes", {event:"*", schema:"public", table:SOB_ROUNDS}, reload)
+    .on("postgres_changes", {event:"*", schema:"public", table:SOB_HCP}, reload)
+    .on("postgres_changes", {event:"*", schema:"public", table:ROSTER}, reload)
+    .subscribe(s => {
+      if(s === "SUBSCRIBED") loadAll();
+      else if(["CHANNEL_ERROR","TIMED_OUT","CLOSED"].includes(s)) setStatus("error");
+    });
+  document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") loadAll(); });
+  setInterval(() => { if(document.visibilityState === "visible") loadAll(); }, 60000);
+}
+
+// ---- views ----
+const missingNote = () => state === "missing" ? `<p class="smsg bad">Handicap tables not found. Run the handicap setup SQL in Supabase, then reload.</p>` : "";
+
+function renderIndex(){
+  const list = tracked();
+  el("v-index").innerHTML = `
+    <h2>SOB index</h2>
+    <p class="lede">Each player keeps the starting index until they have 3 SOB rounds. Then it blends with the USGA calculation from their SOB rounds, moving 5% further toward SOB with each round until 20 rounds, when it’s fully SOB. Tap a name for their rounds.</p>
+    ${missingNote()}
+    ${list.length ? `<div class="board">
+      <div class="board-row idx-row board-head"><div>#</div><div>Player</div><div>Index</div><div>Change</div></div>
+      ${list.map((pid, i) => {
+        const c = calc[pid];
+        const status = c.n < 3 ? `Starting index · ${c.n} of 3 rounds` : c.blend < 1 ? `${Math.round(c.blend * 100)}% SOB · ${c.n} of 20 rounds` : `Best ${c.k} of ${Math.min(c.n, 20)}${c.n > 20 ? ` (last 20 of ${c.n})` : ""}`;
+        const ch = c.n >= 3 && c.start !== null && c.index !== null ? sobR1(c.index - c.start) : null;
+        return `<div class="board-row idx-row">
+          <div class="pos">${i + 1}</div>
+          <div class="team-cell"><div><button class="pname-btn plain" data-open="${pid}">${esc(nameOf(pid))}</button> ${teeBadge(teeOf(pid))}<div class="thru">${status}</div></div></div>
+          <div class="tile net">${sobFmt(c.index)}</div>
+          <div class="chg ${ch === null ? "" : ch < 0 ? "down" : ch > 0 ? "up" : ""}">${ch === null ? "–" : signed(ch)}</div>
+        </div>`;
+      }).join("")}
+    </div>
+    <p class="board-note">Change is against the starting index. Plus handicaps show with a +.</p>`
+    : `<p class="smsg">No indexes yet. Enter starting indexes in Setup.</p>`}`;
+}
+
+function courseSelects(c, prefix){
+  return `<select data-${prefix}="course" aria-label="Course">${["braelinn","whitewater","flatcreek","canongate_lee","canongate_roq","whiteoak_old","whiteoak_sem"].filter(k => k === "flatcreek" || COURSES[k]).map(k => `<option value="${k}" ${c.course===k?"selected":""}>${courseName(k)}</option>`).join("")}</select>
+    ${c.course === "flatcreek" ? `<div class="two">
+      <label>Front nine<select data-${prefix}="front">${Object.entries(NINES).map(([k,n]) => `<option value="${k}" ${c.front===k?"selected":""}>${n.name}</option>`).join("")}</select></label>
+      <label>Back nine<select data-${prefix}="back">${Object.entries(NINES).map(([k,n]) => `<option value="${k}" ${c.back===k?"selected":""}>${n.name}</option>`).join("")}</select></label>
+    </div>` : ""}`;
+}
+
+function renderCourse(){
+  const cd = courseData(crs), tees = Object.keys(cd.tees), list = tracked().filter(pid => calc[pid].index !== null);
+  const isWeek = setCourse && setCourse.course === crs.course && (crs.course !== "flatcreek" || (setCourse.front === crs.front && setCourse.back === crs.back));
+  el("v-course").innerHTML = `
+    <h2>Course handicaps</h2>
+    <p class="lede">Index × Slope ÷ 113 + (Rating − Par), rounded. You play to 100%, so this is each player’s playing handicap. Their usual tee is highlighted.</p>
+    <div class="setup-card">${courseSelects(crs, "cset")}
+      <p class="smsg">${isWeek ? "This is the course set on the scoring page." : setCourse ? `Scoring page is set to ${esc(courseData(setCourse).label)}. <button class="link-btn" data-week="1">Show it</button>` : ""}</p>
+    </div>
+    <div class="scroll"><table class="tbl ch-tbl">
+      <thead>
+        <tr><th>Player</th><th>Index</th>${tees.map(t => `<th>${teeBadge(t)}</th>`).join("")}</tr>
+        <tr class="sub"><th></th><th></th>${tees.map(t => `<th>${cd.tees[t].cr.toFixed(1)}/${cd.tees[t].sl}</th>`).join("")}</tr>
+      </thead>
+      <tbody>${list.map(pid => `<tr><td>${esc(nameOf(pid))}</td><td>${sobFmt(calc[pid].index)}</td>${tees.map(t => {
+        const v = sobCourseHcpFor(calc[pid].index, cd.tees[t], cd.par);
+        return `<td class="${teeOf(pid) === t ? "mine" : ""}">${v < 0 ? "+" + (-v) : v}</td>`;
+      }).join("")}</tr>`).join("") || `<tr><td colspan="${tees.length + 2}">No indexes yet.</td></tr>`}</tbody>
+    </table></div>
+    <p class="board-note">${esc(cd.label)}, par ${cd.par}. Rating / slope are men’s. The scoring page fills these in automatically for each player’s tee.</p>`;
+}
+
+function renderRounds(){
+  const pids = tracked().filter(pid => calc[pid].n);
+  if(!pids.includes(pick)) pick = pids[0] ?? null;
+  const c = pick !== null ? calc[pick] : null;
+  el("v-rounds").innerHTML = `
+    <h2>Rounds</h2>
+    <p class="lede">Adjusted score caps each hole at net double bogey. Differential = 113 ÷ Slope × (Adjusted − Rating). Shaded rounds are the ones counting now.</p>
+    ${missingNote()}
+    ${pids.length ? `<div class="setup-card"><select data-pick="1" aria-label="Player">${pids.map(pid => `<option value="${pid}" ${pid===pick?"selected":""}>${esc(nameOf(pid))} (${calc[pid].n})</option>`).join("")}</select>
+      <p class="smsg">Index ${sobFmt(c.index)}${c.start !== null ? `, started at ${sobFmt(c.start)}` : ""}. ${c.n < 3 ? `${3 - c.n} more round${c.n === 2 ? "" : "s"} until the SOB rounds start counting.` : c.blend < 1 ? `SOB calculation ${sobFmt(c.sob)} (best ${c.k} of ${c.n}), blended ${Math.round(c.blend * 100)}% with the starting index. Fully SOB at 20 rounds.` : `Using best ${c.k} of the last ${Math.min(c.n, 20)}.`}</p></div>
+    <div class="scroll"><table class="tbl rd-tbl">
+      <thead><tr><th>Date</th><th>Course</th><th>Hcp</th><th>Adj</th><th>Diff</th><th>Index</th>${admin ? "<th></th>" : ""}</tr></thead>
+      <tbody>${[...c.rounds].reverse().map(r => `<tr class="${r.counted ? "b" : ""} ${r.inWindow ? "" : "old"}">
+        <td>${shortDate(r.played)}</td>
+        <td class="crs">${esc(r.course || "")} ${teeBadge(r.tee)}</td>
+        <td>${r.course_hcp ?? "–"}</td>
+        <td>${r.adj_gross ?? "–"}${r.gross && r.gross !== r.adj_gross ? `<small>${r.gross} gross</small>` : ""}</td>
+        <td>${sobR1(r.diff + r.adj).toFixed(1)}${r.adj ? `<small>${r.diff.toFixed(1)}${r.esr ? ", exceptional" : ""}</small>` : ""}</td>
+        <td>${sobFmt(r.after)}${r.cap ? `<small>${r.cap} cap</small>` : ""}</td>
+        ${admin ? `<td><button class="icon-btn" data-del="${r.id}" aria-label="Delete round">✕</button></td>` : ""}
+      </tr>`).join("")}</tbody>
+    </table></div>
+    <p class="board-note">Small text under a differential is the original before an exceptional-score cut (a round 7+ below the index trims the last 20 by 1 or 2).</p>`
+    : `<p class="smsg">No rounds yet. Rounds post from the scoring page when you tap Start new week, or with Post rounds in its Setup.</p>`}`;
+}
+
+function renderSetup(){
+  if(!admin){
+    el("v-setup").innerHTML = `
+      <h2>Setup</h2>
+      <p class="lede">Enter the PIN to set starting indexes and manage rounds.</p>
+      <div class="pin-box">
+        <input id="pin" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN" placeholder="PIN">
+        <button class="sbtn primary" data-unlock="1">Unlock</button>
+      </div>
+      <p class="smsg bad" id="pin-msg"></p>`;
+    return;
+  }
+  const all = [...players].sort((a, b) => (b.active - a.active) || a.n.localeCompare(b.n));
+  const rc = crs2 => courseData(crs2);
+  const rcd = rc(roundCrs), rtees = Object.keys(rcd.tees);
+  el("v-setup").innerHTML = `
+    <h2>Setup</h2>
+    ${missingNote()}
+    <div class="setup-card">
+      <h3>Starting index</h3>
+      <p class="smsg" style="margin:-4px 0 8px">From each player’s last SOB round. Used alone until they have 3 SOB rounds, then fades out by 20 rounds. Type + for a plus handicap (+1.2). Saves when you leave the box.</p>
+      ${all.map(p => `<div class="srow st-row">
+        <span>${esc(p.n)} ${teeBadge(p.tee)}${p.active ? "" : ` <small class="muted">past</small>`}</span>
+        <input inputmode="decimal" value="${starts[p.pid] === undefined ? "" : sobFmt(starts[p.pid])}" data-start="${p.pid}" aria-label="${esc(p.n)} starting index" placeholder="–">
+        <span class="muted">${calc[p.pid]?.n || 0} rd</span>
+      </div>`).join("") || `<p class="smsg">No players yet.</p>`}
+      ${msg.start ? `<p class="smsg ${msg.startOk ? "ok" : "bad"}">${esc(msg.start)}</p>` : ""}
+    </div>
+    <div class="setup-card">
+      <h3>Add a player</h3>
+      <p class="smsg" style="margin:-4px 0 8px">Adds them to the scoring page’s Past players, so you can restore them on the week they play.</p>
+      <div class="srow" style="grid-template-columns:1fr 84px">
+        <input id="add-n" placeholder="Name" aria-label="New player name">
+        <input id="add-i" inputmode="decimal" placeholder="Index" aria-label="New player starting index">
+      </div>
+      <div class="row-btns"><button class="sbtn primary" data-add="1">Add player</button></div>
+      ${msg.add ? `<p class="smsg ${msg.addOk ? "ok" : "bad"}">${esc(msg.add)}</p>` : ""}
+    </div>
+    <div class="setup-card">
+      <h3>Add a round by hand</h3>
+      <p class="smsg" style="margin:-4px 0 8px">For a round not scored on the scoring page. Enter the adjusted score (each hole capped at net double bogey). One round per player per day; posting again replaces it.</p>
+      <div class="srow" style="grid-template-columns:1fr 1fr">
+        <select id="r-p" aria-label="Player">${all.map(p => `<option value="${p.pid}">${esc(p.n)}</option>`).join("")}</select>
+        <input id="r-d" type="date" value="${today()}" aria-label="Date">
+      </div>
+      ${courseSelects(roundCrs, "rset")}
+      <div class="srow" style="grid-template-columns:1fr 1fr;border:0">
+        <select id="r-t" aria-label="Tee">${rtees.map(t => `<option ${t === "White" ? "selected" : ""}>${t}</option>`).join("")}</select>
+        <input id="r-s" type="number" inputmode="numeric" placeholder="Adjusted score" aria-label="Adjusted score">
+      </div>
+      <div class="row-btns"><button class="sbtn primary" data-round="1">Post round</button></div>
+      ${msg.round ? `<p class="smsg ${msg.roundOk ? "ok" : "bad"}">${esc(msg.round)}</p>` : ""}
+    </div>
+    <div class="setup-card">
+      <h3>Delete a round</h3>
+      <p class="smsg" style="margin:-4px 0 0">While Setup is unlocked, the Rounds tab shows a ✕ on each round.</p>
+    </div>
+    <div class="row-btns"><button class="sbtn" data-lock="1">Lock setup</button></div>`;
+}
+let roundCrs = validCourse(null);
+
+function render(){
+  const f = document.activeElement;
+  if(view === "setup" && f && el("v-setup").contains(f) && (f.tagName === "INPUT" || f.tagName === "SELECT")) return;
+  recalc();
+  document.querySelectorAll(".view-btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === view));
+  ["index","course","rounds","setup"].forEach(v => el("v-" + v).hidden = v !== view);
+  ({index:renderIndex, course:renderCourse, rounds:renderRounds, setup:renderSetup})[view]();
+}
+
+// ---- actions ----
+async function saveStart(pid, v){
+  if(LIVE){
+    const {error} = v === null
+      ? await db.from(SOB_HCP).delete().eq("pid", pid)
+      : await db.from(SOB_HCP).upsert({pid, start_index:v, updated_at:new Date().toISOString()});
+    if(error){ msg.start = "Couldn’t save. Run the handicap setup SQL, then try again."; msg.startOk = false; return false; }
+  }
+  if(v === null) delete starts[pid]; else starts[pid] = v;
+  store("sobh-starts", starts);
+  msg.start = `Saved ${nameOf(pid)}: ${sobFmt(v)}.`; msg.startOk = true;
+  return true;
+}
+async function addPlayer(){
+  const n = el("add-n").value.trim(), iv = parseIndex(el("add-i").value);
+  msg.addOk = false;
+  if(!n){ msg.add = "Enter a name."; render(); return; }
+  if(Number.isNaN(iv)){ msg.add = "Index should be a number like 12.4, or +1.2 for a plus handicap."; render(); return; }
+  if(players.some(p => p.n.toLowerCase() === n.toLowerCase())){ msg.add = `${n} is already listed. Set their index above.`; render(); return; }
+  const pid = Math.max(-1, ...players.map(p => p.pid)) + 1;
+  if(LIVE){
+    const {error} = await db.from(ROSTER).upsert({event:EVENT, pid, name:n, tee:"White", hcp:0, active:false, updated_at:new Date().toISOString()});
+    if(error){ msg.add = "Couldn’t add to the roster: " + error.message; render(); return; }
+  }
+  players.push({pid, n, tee:"White", active:false});
+  if(iv !== null) await saveStart(pid, iv);
+  msg.add = `Added ${n}. Restore them on the scoring page the week they play.`; msg.addOk = true;
+  render();
+}
+async function postRound(){
+  const pid = +el("r-p").value, played = el("r-d").value, tee = el("r-t").value, adj = parseInt(el("r-s").value, 10);
+  const cd = courseData(roundCrs), t = cd.tees[tee];
+  msg.roundOk = false;
+  if(!played){ msg.round = "Pick a date."; render(); return; }
+  if(!t){ msg.round = "Pick a tee."; render(); return; }
+  if(!Number.isInteger(adj) || adj < 50 || adj > 160){ msg.round = "Enter an 18-hole adjusted score."; render(); return; }
+  const row = {pid, played, course:cd.label, tee, cr:t.cr, slope:t.sl, par:cd.par, course_hcp:null, gross:null, adj_gross:adj, diff:sobR1(113 / t.sl * (adj - t.cr)), holes:null, posted_at:new Date().toISOString()};
+  if(LIVE){
+    const {error} = await db.from(SOB_ROUNDS).upsert(row, {onConflict:"pid,played"});
+    if(error){ msg.round = "Couldn’t post: " + error.message; render(); return; }
+    await loadAll();
+  } else {
+    rounds = rounds.filter(r => !(r.pid === pid && r.played === played));
+    rounds.push({...row, id: Date.now()}); store("sobh-rounds", rounds);
+  }
+  msg.round = `Posted ${nameOf(pid)}: ${adj} on ${fmtDate(played)}, differential ${row.diff.toFixed(1)}.`; msg.roundOk = true;
+  el("r-s").value = ""; render();
+}
+async function delRound(id){
+  const r = rounds.find(x => x.id === id); if(!r) return;
+  if(!confirm(`Delete ${nameOf(r.pid)}’s round from ${fmtDate(r.played)}?`)) return;
+  if(LIVE){
+    const {error} = await db.from(SOB_ROUNDS).delete().eq("id", id);
+    if(error){ alert("Couldn’t delete: " + error.message); return; }
+  }
+  rounds = rounds.filter(x => x.id !== id); store("sobh-rounds", rounds);
+  render();
+}
+
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.v){ view = b.dataset.v; render(); window.scrollTo(0, 0); return; }
+  if(b.dataset.open !== undefined){ pick = +b.dataset.open; store("sobh-pick", pick); view = "rounds"; render(); window.scrollTo(0, 0); return; }
+  if(b.dataset.week){ crs = setCourse; store("sobh-course", null); render(); return; }
+  if(b.dataset.unlock){
+    if(el("pin").value === ADMIN_PIN){ admin = true; store("sobh-admin", true); render(); }
+    else el("pin-msg").textContent = "Wrong PIN.";
+    return;
+  }
+  if(b.dataset.lock){ admin = false; store("sobh-admin", false); render(); return; }
+  if(b.dataset.add){ await addPlayer(); return; }
+  if(b.dataset.round){ await postRound(); return; }
+  if(b.dataset.del){ await delRound(+b.dataset.del); return; }
+});
+document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.id === "pin") document.querySelector("[data-unlock]")?.click(); });
+document.addEventListener("change", async e => {
+  const t = e.target;
+  if(t.dataset.cset){ crs = validCourse({...crs, [t.dataset.cset]: t.value}); store("sobh-course", crs); render(); return; }
+  if(t.dataset.rset){
+    const keep = {p: el("r-p").value, d: el("r-d").value, s: el("r-s").value};
+    roundCrs = validCourse({...roundCrs, [t.dataset.rset]: t.value}); t.blur(); render();
+    el("r-p").value = keep.p; el("r-d").value = keep.d; el("r-s").value = keep.s;
+    return;
+  }
+  if(t.dataset.pick){ pick = +t.value; store("sobh-pick", pick); render(); return; }
+  if(t.dataset.start !== undefined){
+    const pid = +t.dataset.start, v = parseIndex(t.value);
+    if(Number.isNaN(v)){ msg.start = "Index should be a number like 12.4, or +1.2 for a plus handicap."; msg.startOk = false; t.value = starts[pid] === undefined ? "" : sobFmt(starts[pid]); }
+    else if(v !== (starts[pid] ?? null)){ if(await saveStart(pid, v)) t.value = v === null ? "" : sobFmt(v); }
+    if(!msg.startOk) render();
+    return;
+  }
+});
+
+render();
+startSync();
+</script>
+</body>
+</html>
